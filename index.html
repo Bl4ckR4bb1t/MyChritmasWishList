@@ -3,37 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Wishlist</title>
+  <title>My Wishlist 🎄</title>
   <style>
-    body {
-      background: #000;
-      color: #fff;
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 2rem;
-      overflow-x: hidden;
-    }
-    h1 {
-      text-align: center;
-      margin-bottom: 2rem;
-      text-shadow: 0 0 10px red;
-    }
-    ul {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 0;
-      list-style: none;
-    }
-    li {
-      padding: 1rem;
-      border: 1px solid #444;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      background: rgba(20,20,20,0.8);
-      backdrop-filter: blur(4px);
+    :root {
+      --red: #ff3b3b;
+      --green: #2ecc71;
+      --gold: #ffd700;
+      --glass: rgba(20, 20, 20, 0.75);
     }
 
-    /* Christmas Lights */
+    * { box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #1a0000 0%, #000 70%);
+      color: #fff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 2rem 1rem 4rem;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ---------- Christmas Lights ---------- */
     .lights {
       position: fixed;
       top: 0;
@@ -43,100 +34,335 @@
       display: flex;
       justify-content: space-around;
       pointer-events: none;
+      z-index: 50;
     }
     .bulb {
       width: 20px;
       height: 30px;
-      background: red;
+      background: var(--red);
       border-radius: 50% 50% 45% 45%;
       animation: blink 1.5s infinite;
+      box-shadow: 0 0 12px var(--red);
     }
-    .bulb:nth-child(2n) { background: green; animation-delay: .3s; }
-    .bulb:nth-child(3n) { background: gold; animation-delay: .6s; }
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
+    .bulb:nth-child(2n) { background: var(--green); box-shadow: 0 0 12px var(--green); animation-delay: .3s; }
+    .bulb:nth-child(3n) { background: var(--gold); box-shadow: 0 0 12px var(--gold); animation-delay: .6s; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    /* Snow */
+    /* ---------- Snow ---------- */
     .snowflake {
       position: fixed;
       top: -10px;
       color: white;
       font-size: 1rem;
       user-select: none;
+      pointer-events: none;
       animation: fall linear infinite;
+      z-index: 1;
     }
-    @keyframes fall {
-      to { transform: translateY(110vh); }
-    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
-    /* Popup Styles */
-    #popupScreen {
+    /* ---------- Overlay / Multi-step Intro ---------- */
+    #overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0,0,0,0.95);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      z-index: 999999;
-      color: white;
+      z-index: 99999;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
+      transition: opacity 0.6s ease;
     }
-    #popupScreen h2 {
-      font-size: 1.5rem;
-      max-width: 300px;
-      text-shadow: 0 0 10px red;
+    #overlay.fade-out { opacity: 0; pointer-events: none; }
+
+    .step {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      max-width: 420px;
+      width: 100%;
+      animation: popIn 0.5s ease;
     }
-    #popupScreen button {
-      margin-top: 20px;
-      padding: 10px 20px;
-      font-size: 1.2rem;
-      border-radius: 8px;
-      border: none;
-      background: gold;
-      color: black;
+    .step.active { display: flex; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .step h2 {
+      font-size: 1.6rem;
+      text-shadow: 0 0 12px var(--red);
+      margin: 0 0 8px;
+    }
+    .step p { color: #bbb; margin: 0 0 24px; font-size: 0.95rem; }
+
+    .hero-emoji {
+      font-size: 5rem;
+      animation: bounce 2s infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    /* Choice buttons */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+    .choice {
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      background: var(--glass);
+      color: #fff;
       cursor: pointer;
-      font-weight: bold;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+      backdrop-filter: blur(6px);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .choice:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: var(--gold);
+      background: rgba(40, 40, 40, 0.9);
+    }
+    .choice:active { transform: scale(0.98); }
+    .choice .emoji { font-size: 1.5rem; }
+
+    /* Big CTA button */
+    .cta {
+      margin-top: 8px;
+      padding: 16px 36px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), #ffae00);
+      color: #000;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    }
+    .cta:hover { transform: scale(1.05); box-shadow: 0 0 32px rgba(255, 215, 0, 0.7); }
+    .cta:active { transform: scale(0.97); }
+
+    /* Progress dots */
+    .dots {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #333;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.active { background: var(--gold); transform: scale(1.4); }
+
+    /* ---------- Wishlist Page ---------- */
+    #wishlistPage {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #wishlistPage.reveal { display: block; opacity: 1; }
+
+    .greeting {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+      color: var(--gold);
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+      min-height: 1.4em;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 14px var(--red);
+      font-size: 2rem;
+    }
+
+    ul { max-width: 600px; margin: 0 auto; padding: 0; list-style: none; }
+
+    li {
+      padding: 1rem 1.1rem;
+      border: 1px solid #444;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      background: var(--glass);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s;
+    }
+    li:hover { border-color: var(--gold); }
+    li.shown { opacity: 1; transform: translateY(0); }
+
+    .gift-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      transition: transform 0.3s;
+    }
+    li:hover .gift-icon { transform: rotate(-12deg) scale(1.2); }
+
+    .item-text { flex: 1; }
+    .item-text a { color: var(--gold); text-decoration: underline; }
+    .size-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: rgba(255, 215, 0, 0.15);
+      color: var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      font-size: 1.2rem;
+      pointer-events: none;
+      z-index: 99998;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Floating "surprise" button */
+    #surpriseBtn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--red), #ff7a00);
+      color: #fff;
+      font-size: 1.6rem;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 59, 59, 0.6);
+      z-index: 60;
+      display: none;
+      animation: pulse 2s infinite;
+    }
+    #surpriseBtn.show { display: block; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
     }
   </style>
 </head>
 <body>
 
-  <!-- Popup Screen -->
-  <div id="popupScreen">
-    <img src="https://github.githubassets.com/images/icons/emoji/unicode/1f60e.png"
-         style="width: 200px; margin-bottom: 20px; border-radius: 15px;">
-    <h2>Caught you peeking! So… is it me you got? 😊</h2>
-    <button onclick="enterSite()">Enter Wishlist</button>
-    <!-- Jingle bell sound -->
-    <audio id="jingleBell" src="https://www.soundjay.com/buttons/sounds/bell-ringing-05.mp3" autoplay></audio>
-  </div>
-
   <!-- Christmas Lights -->
   <div class="lights" id="lights"></div>
 
-  <h1>My Wishlist 🎄</h1>
-  <ul>
-    <li>Any Shorts (size: Large/32)</li>
-    <li>Any Plain Color Shirt WHITE, Round Neck (size: Large/XL)</li>
-    <li>Diapers (size: XL)/ Wet Wipes</li>
-    <li>Puzzle Toys / Sensory Toys for Children (1–15 yrs old)</li>
-    <li>Multifunction Office Nap Pillows<br>
-      <a href="https://2cm.es/1faaV" target="_blank" style="color:gold; text-decoration:underline;">Similar to this Pillow</a>
-    </li>
-  </ul>
+  <!-- Multi-step Intro Overlay -->
+  <div id="overlay">
+    <div class="dots">
+      <div class="dot active" data-dot="0"></div>
+      <div class="dot" data-dot="1"></div>
+      <div class="dot" data-dot="2"></div>
+    </div>
+
+    <!-- Step 1: Welcome -->
+    <div class="step active" data-step="0">
+      <div class="hero-emoji">🎅</div>
+      <h2>Ho ho ho... who's there?</h2>
+      <p>Someone's been extra nice this year. Let's confirm it's you before I open the gift vault.</p>
+      <div class="choices">
+        <button class="choice" data-next="1" data-name="Santa's Favorite">
+          <span class="emoji">🌟</span> I've been nice (mostly)
+        </button>
+        <button class="choice" data-next="1" data-name="Mystery Guest">
+          <span class="emoji">😏</span> I've been... a little naughty
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Vibe -->
+    <div class="step" data-step="1">
+      <div class="hero-emoji">🎁</div>
+      <h2>What's your gift-opening style?</h2>
+      <p>Pick a vibe — it'll set the mood for your wishlist reveal.</p>
+      <div class="choices">
+        <button class="choice" data-next="2" data-vibe="cozy">
+          <span class="emoji">🔥</span> Cozy & chill — cocoa by the fire
+        </button>
+        <button class="choice" data-next="2" data-vibe="wild">
+          <span class="emoji">🎉</span> Full chaos — rip the wrapping paper!
+        </button>
+        <button class="choice" data-next="2" data-vibe="sneaky">
+          <span class="emoji">🕵️</span> Sneaky peek — I already shook the box
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Final -->
+    <div class="step" data-step="2">
+      <div class="hero-emoji">🔔</div>
+      <h2>Ready to see what's inside?</h2>
+      <p id="finalLine">The reindeer are getting impatient...</p>
+      <button class="cta" id="enterBtn">Open My Wishlist 🎄</button>
+    </div>
+  </div>
+
+  <!-- Wishlist Page -->
+  <div id="wishlistPage">
+    <div class="greeting" id="greeting"></div>
+    <h1>My Wishlist 🎄</h1>
+    <ul>
+      <li>
+        <span class="gift-icon">🩳</span>
+        <span class="item-text">Any Shorts <span class="size-tag">Large / 32</span></span>
+      </li>
+      <li>
+        <span class="gift-icon">👕</span>
+        <span class="item-text">Any Plain Color Shirt — WHITE, Round Neck <span class="size-tag">Large / XL</span></span>
+      </li>
+      <li>
+        <span class="gift-icon">🍼</span>
+        <span class="item-text">Diapers (size: XL) / Wet Wipes</span>
+      </li>
+      <li>
+        <span class="gift-icon">🧩</span>
+        <span class="item-text">Puzzle Toys / Sensory Toys for Children (1–15 yrs old)</span>
+      </li>
+      <li>
+        <span class="gift-icon">🛏️</span>
+        <span class="item-text">Multifunction Office Nap Pillows —
+          <a href="https://2cm.es/1faaV" target="_blank" rel="noopener">Similar to this Pillow</a>
+        </span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Surprise Button -->
+  <button id="surpriseBtn" title="Tap me!">🎁</button>
+
+  <!-- Jingle bell sound (uncomment to enable — may be blocked by autoplay policy) -->
+  <!-- <audio id="jingleBell" src="https://www.soundjay.com/buttons/sounds/bell-ringing-05.mp3"></audio> -->
 
   <script>
-    function enterSite() {
-      document.getElementById('popupScreen').style.display = "none";
-    }
-
+    /* ---------- Christmas Lights ---------- */
     const lights = document.getElementById('lights');
     for (let i = 0; i < 20; i++) {
       const bulb = document.createElement('div');
@@ -144,6 +370,7 @@
       lights.appendChild(bulb);
     }
 
+    /* ---------- Snow ---------- */
     function createSnowflake() {
       const snow = document.createElement('div');
       snow.className = 'snowflake';
@@ -151,11 +378,111 @@
       snow.style.left = Math.random() * 100 + 'vw';
       snow.style.fontSize = (Math.random() * 10 + 10) + 'px';
       snow.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      snow.style.opacity = Math.random() * 0.6 + 0.4;
       document.body.appendChild(snow);
       setTimeout(() => snow.remove(), 11000);
     }
-    setInterval(createSnowflake, 200);
-  </script>
+    setInterval(createSnowflake, 220);
 
+    /* ---------- Multi-step Intro Logic ---------- */
+    const overlay = document.getElementById('overlay');
+    const steps = document.querySelectorAll('.step');
+    const dots = document.querySelectorAll('.dot');
+    const greetingEl = document.getElementById('greeting');
+    const wishlistPage = document.getElementById('wishlistPage');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const finalLine = document.getElementById('finalLine');
+
+    let userName = '';
+    let vibe = 'cozy';
+
+    function showStep(index) {
+      steps.forEach((s, i) => s.classList.toggle('active', i === index));
+      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    }
+
+    // Choice buttons (steps 0 and 1)
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = parseInt(btn.dataset.next, 10);
+        if (btn.dataset.name) userName = btn.dataset.name;
+        if (btn.dataset.vibe) vibe = btn.dataset.vibe;
+
+        // Fun personalized copy on final step
+        if (next === 2) {
+          const lines = {
+            cozy: 'Cozy mode engaged — the fire is crackling and the cocoa is warm. ☕',
+            wild: 'Chaos mode ON — hold onto your reindeer, this is gonna be fun! 🎉',
+            sneaky: 'Sneaky peek detected... I won\'t tell Santa. 🤫'
+          };
+          finalLine.textContent = lines[vibe] || lines.cozy;
+        }
+        showStep(next);
+      });
+    });
+
+    /* ---------- Enter Wishlist ---------- */
+    document.getElementById('enterBtn').addEventListener('click', () => {
+      overlay.classList.add('fade-out');
+      setTimeout(() => { overlay.style.display = 'none'; }, 600);
+
+      // Personalized greeting
+      const greetMap = {
+        "Santa's Favorite": "Welcome, Santa's favorite! 🌟",
+        "Mystery Guest": "Ah, the mystery guest... I'll keep your secret. 😏"
+      };
+      greetingEl.textContent = greetMap[userName] || "Welcome, lovely human! ✨";
+
+      // Reveal page + stagger list items
+      wishlistPage.classList.add('reveal');
+      const items = wishlistPage.querySelectorAll('li');
+      items.forEach((li, i) => {
+        setTimeout(() => li.classList.add('shown'), 200 + i * 160);
+      });
+
+      // Show surprise button
+      setTimeout(() => surpriseBtn.classList.add('show'), 1400);
+    });
+
+    /* ---------- Confetti Surprise ---------- */
+    const confettiEmojis = ['🎉', '🎁', '⭐', '❄', '🔔', '🎄', '✨', '🍬'];
+    function launchConfetti(count = 60) {
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.fontSize = (Math.random() * 16 + 14) + 'px';
+        const dur = Math.random() * 2 + 2.5;
+        c.style.animationDuration = dur + 's';
+        c.style.animationDelay = (Math.random() * 0.6) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), (dur + 0.8) * 1000);
+      }
+    }
+
+    surpriseBtn.addEventListener('click', () => {
+      launchConfetti(80);
+      const messages = [
+        '🎁 Surprise! You found the bonus gift!',
+        '✨ A little extra magic for you!',
+        '🎄 Merry everything!',
+        '🔔 Ding ding! Secret confetti unlocked!'
+      ];
+      const msg = document.createElement('div');
+      msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+      msg.style.cssText = `
+        position: fixed; bottom: 100px; right: 24px;
+        background: linear-gradient(135deg, #ff3b3b, #ff7a00);
+        color: #fff; padding: 14px 20px; border-radius: 14px;
+        font-weight: 700; z-index: 99999;
+        box-shadow: 0 0 24px rgba(255,59,59,0.6);
+        animation: popIn 0.4s ease;
+        max-width: 260px;
+      `;
+      document.body.appendChild(msg);
+      setTimeout(() => msg.remove(), 3000);
+    });
+  </script>
 </body>
 </html>
